@@ -73,6 +73,16 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # The Windows runner image no longer ships unzip, which flutter-action needs
+      # (same step as upstream's flutter-build.yml).
+      - name: Ensure unzip is available for Flutter
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null; then
+            choco install unzip --yes --no-progress
+            echo "C:/ProgramData/chocolatey/bin" >> "$GITHUB_PATH"
+          fi
+
       - name: Install flutter
         uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
         with:
