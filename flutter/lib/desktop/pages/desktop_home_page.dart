@@ -8,13 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
-import 'package:flutter_hbb/common/widgets/login.dart' show loginDialog;
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
-import 'package:flutter_hbb/models/peer_tab_model.dart' show PeerTabIndex;
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -51,35 +49,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   var watchIsCanRecordAudio = false;
   Timer? _updateTimer;
   bool isCardClosed = false;
-  // Shell build: keep asking for an account login until the user signs in.
-  StreamSubscription? _loginGateSubscription;
-  bool _loginGateRunning = false;
-
-  bool get _loginRequired =>
-      bind.mainGetHardOption(key: 'require-login') == 'Y';
-
-  bool get _hasAccessToken =>
-      bind.mainGetLocalOption(key: 'access_token').isNotEmpty;
-
-  Future<void> _ensureLoggedIn() async {
-    if (!_loginRequired || _loginGateRunning) return;
-    _loginGateRunning = true;
-    try {
-      while (mounted && !_hasAccessToken) {
-        await loginDialog();
-        // The dialog was closed without signing in: show it again shortly.
-        if (!_hasAccessToken) {
-          await Future.delayed(const Duration(milliseconds: 300));
-        }
-      }
-      if (mounted && _hasAccessToken) {
-        // Open the address book, where the assigned devices are listed.
-        gFFI.peerTabModel.setCurrentTab(PeerTabIndex.ab.index);
-      }
-    } finally {
-      _loginGateRunning = false;
-    }
-  }
 
   final RxBool _editHover = false.obs;
   final RxBool _block = false.obs;
@@ -883,13 +852,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         _updateWindowSize();
       });
     }
-    if (_loginRequired) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureLoggedIn());
-      // Signed out, or the server revoked the session: ask again.
-      _loginGateSubscription = gFFI.userModel.userName.listen((name) {
-        if (name.isEmpty) _ensureLoggedIn();
-      });
-    }
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -909,7 +871,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   @override
   void dispose() {
-    _loginGateSubscription?.cancel();
     _uniLinksSubscription?.cancel();
     Get.delete<RxBool>(tag: 'stop-service');
     _updateTimer?.cancel();

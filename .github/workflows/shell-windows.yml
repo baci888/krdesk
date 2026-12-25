@@ -4,7 +4,6 @@
 # never appear in the source (see builtin_custom_client in src/common.rs):
 #   secrets.SHELL_ID_SERVER     required, e.g. 1.2.3.4 or id.example.com
 #   secrets.SHELL_RELAY_SERVER  optional, defaults to the ID server host
-#   secrets.SHELL_API_SERVER    optional, defaults to http://<ID server>:21114
 #   secrets.SHELL_KEY           public key of the ID server (id_ed25519.pub)
 #   vars.SHELL_APP_NAME         optional app name, defaults to KRDesk
 #
@@ -26,10 +25,10 @@ env:
   VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   VERSION: "1.5.1"
+  SHELL_REVISION: "2"
   SHELL_APP_NAME: "${{ vars.SHELL_APP_NAME }}"
   SHELL_ID_SERVER: "${{ secrets.SHELL_ID_SERVER }}"
   SHELL_RELAY_SERVER: "${{ secrets.SHELL_RELAY_SERVER }}"
-  SHELL_API_SERVER: "${{ secrets.SHELL_API_SERVER }}"
   SHELL_KEY: "${{ secrets.SHELL_KEY }}"
 
 jobs:
@@ -152,7 +151,7 @@ jobs:
           popd
           name="${SHELL_APP_NAME:-KRDesk}"
           mkdir -p ./output
-          mv ./target/release/rustdesk-portable-packer.exe "./output/${name}-${VERSION}-x86_64.exe"
+          mv ./target/release/rustdesk-portable-packer.exe "./output/${name}-${VERSION}-${SHELL_REVISION}-x86_64.exe"
           ls -l ./output
 
       - name: Upload

@@ -7,10 +7,9 @@ Upstream: https://github.com/rustdesk/rustdesk  (License: AGPL-3.0)
 
 ## Changes / 改动
 
-- Server addresses (ID / relay / API) and the key are compiled in at build
+- Server addresses (ID / relay) and the key are compiled in at build
   time from repository secrets; see `builtin_custom_client` in `src/common.rs`.
-- Account login is required before use; see
-  `flutter/lib/desktop/pages/desktop_home_page.dart`.
+- No accounts: account settings, address book and device groups are turned off.
 - Controller-only: the client connects out and cannot be controlled, and the
   server-settings UI is hidden.
 - Default video codec is AV1.

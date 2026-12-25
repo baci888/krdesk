@@ -2492,16 +2492,12 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
-/// Hard-setting key read by the Flutter home page: "Y" shows the login dialog
-/// until the user has signed in.
-pub const SHELL_OPTION_REQUIRE_LOGIN: &str = "require-login";
-
 /// Shell build: a custom-client config compiled in at build time.
 ///
 /// The values come from environment variables set by the CI build (GitHub
 /// Actions secrets), so server addresses are never stored in the repository:
 /// `SHELL_ID_SERVER` (required to enable the shell), `SHELL_RELAY_SERVER`,
-/// `SHELL_API_SERVER`, `SHELL_KEY` and `SHELL_APP_NAME`.
+/// `SHELL_KEY` and `SHELL_APP_NAME`.
 /// The map uses the same format as the official signed `custom.txt`.
 fn builtin_custom_client() -> Option<HashMap<String, serde_json::Value>> {
     fn non_empty(v: Option<&'static str>) -> Option<&'static str> {
@@ -2514,7 +2510,6 @@ fn builtin_custom_client() -> Option<HashMap<String, serde_json::Value>> {
     overrides.insert(keys::OPTION_CUSTOM_RENDEZVOUS_SERVER.into(), id_server.into());
     for (key, value) in [
         (keys::OPTION_RELAY_SERVER, non_empty(option_env!("SHELL_RELAY_SERVER"))),
-        (keys::OPTION_API_SERVER, non_empty(option_env!("SHELL_API_SERVER"))),
         (keys::OPTION_KEY, non_empty(option_env!("SHELL_KEY"))),
     ] {
         if let Some(value) = value {
@@ -2538,7 +2533,8 @@ fn builtin_custom_client() -> Option<HashMap<String, serde_json::Value>> {
     data.insert("app-name".to_owned(), app_name.into());
     // Controller only: the customer app connects out and is never controlled.
     data.insert("conn-type".to_owned(), "outgoing".into());
-    data.insert(SHELL_OPTION_REQUIRE_LOGIN.to_owned(), "Y".into());
+    // No accounts: a rented Mac is reached with its ID and one-time password.
+    data.insert("disable-account".to_owned(), "Y".into());
     data.insert("override-settings".to_owned(), overrides.into());
     data.insert("default-settings".to_owned(), defaults.into());
     Some(data)
